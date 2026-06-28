@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Detox</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0a0a0f; color: #e8e8f0; min-height: 100vh; overflow-x: hidden; }
+  .screen { display: none; min-height: 100vh; padding: 2rem 1.5rem; flex-direction: column; align-items: center; }
+  .screen.active { display: flex; }
+  h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
+  h2 { font-size: 1.4rem; font-weight: 600; }
+  .accent { color: #7c6fff; }
+  .accent2 { color: #4fffb0; }
+  .muted { color: #888; font-size: 0.9rem; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 0.75rem 1.5rem; border-radius: 12px; border: none; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-primary { background: #7c6fff; color: #fff; }
+  .btn-primary:hover { background: #6a5eee; transform: translateY(-1px); }
+  .btn-secondary { background: #1a1a2e; color: #e8e8f0; border: 1px solid #2a2a45; }
+  .btn-secondary:hover { background: #22223a; }
+  .btn-danger { background: #ff4f4f; color: #fff; }
+  .btn-danger:hover { background: #e03a3a; }
+  .btn-sm { padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .card { background: #13131f; border: 1px solid #222238; border-radius: 16px; padding: 1.25rem; }
+  input[type="text"], input[type="number"], textarea, select {
+    background: #1a1a2e; border: 1px solid #2a2a45; border-radius: 10px;
+    color: #e8e8f0; padding: 0.65rem 1rem; font-size: 0.95rem; width: 100%;
+    outline: none; transition: border 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #7c6fff; }
+  label { font-size: 0.85rem; color: #888; margin-bottom: 4px; display: block; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
+  .badge-purple { background: #2a1f6b; color: #a89fff; }
+  .badge-green { background: #0f3a2a; color: #4fffb0; }
+  .badge-red { background: #3a0f0f; color: #ff8080; }
+  .badge-amber { background: #3a2a0f; color: #ffcc66; }
+  .progress-bar { background: #1a1a2e; border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.5s; }
+  nav { display: flex; gap: 4px; background: #13131f; border: 1px solid #222238; border-radius: 14px; padding: 4px; margin-bottom: 1.5rem; width: 100%; max-width: 420px; }
+  nav button { flex: 1; padding: 0.5rem; border: none; border-radius: 10px; background: transparent; color: #888; font-size: 0.8rem; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button.active { background: #7c6fff; color: #fff; }
+  nav button i { font-size: 18px; }
+
+  /* Timer ring */
+  .timer-ring { position: relative; display: flex; align-items: center; justify-content: center; }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: #1a1a2e; stroke-width: 8; }
+  .ring-fill { fill: none; stroke: #7c6fff; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .timer-center { position: absolute; text-align: center; }
+  .timer-display { font-size: 2.6rem; font-weight: 700; letter-spacing: -2px; }
+  .timer-label { font-size: 0.75rem; color: #888; margin-top: 2px; }
+
+  /* Friction overlay */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; display: none; align-items: center; justify-content: center; padding: 1.5rem; }
+  .overlay.active { display: flex; }
+  .overlay-card { background: #13131f; border: 1px solid #2a2a45; border-radius: 20px; padding: 2rem; max-width: 380px; width: 100%; text-align: center; }
+  .breathe-circle { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #7c6fff; margin: 1rem auto; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: #7c6fff; transition: transform 2s ease-in-out; }
+  .breathe-circle.expand { transform: scale(1.4); }
+  .math-input { font-size: 1.5rem; text-align: center; font-weight: 700; }
+  .step-indicator { display: flex; gap: 6px; justify-content: center; margin-bottom: 1rem; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: #2a2a45; transition: background 0.3s; }
+  .step-dot.done { background: #7c6fff; }
+  .step-dot.active { background: #4fffb0; }
+
+  .row { display: flex; align-items: center; gap: 10px; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .gap-sm { gap: 8px; }
+  .gap-md { gap: 14px; }
+  .gap-lg { gap: 20px; }
+  .full { width: 100%; }
+  .max-w { max-width: 420px; width: 100%; }
+  .mt-sm { margin-top: 8px; }
+  .mt-md { margin-top: 16px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; }
+  .stat-card { background: #13131f; border: 1px solid #222238; border-radius: 12px; padding: 1rem; text-align: center; }
+  .stat-num { font-size: 1.8rem; font-weight: 700; }
+  .stat-lbl { font-size: 0.75rem; color: #888; margin-top: 2px; }
+  .app-row { display: flex; align-items: center; gap: 10px; padding: 0.75rem; background: #13131f; border: 1px solid #222238; border-radius: 12px; }
+  .app-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .log-row { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0; border-bottom: 1px solid #1a1a2e; }
+  .tip-box { background: #0f1f2e; border: 1px solid #1a3a55; border-radius: 12px; padding: 1rem; font-size: 0.9rem; color: #80c0ff; line-height: 1.6; }
+  .countdown-num { font-size: 3rem; font-weight: 800; color: #ff4f4f; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div style="position:sticky;top:0;z-index:50;background:#0a0a0f;padding:1rem 1.5rem 0;display:flex;justify-content:center;">
+  <nav id="nav">
+    <button class="active" onclick="showTab('home')"><i class="ti ti-leaf"></i>Detox</button>
+    <button onclick="showTab('limiter')"><i class="ti ti-clock"></i>Limits</button>
+    <button onclick="showTab('log')"><i class="ti ti-history"></i>Log</button>
+  </nav>
+</div>
+
+<!-- ===== HOME TAB ===== -->
+<div id="tab-home" class="screen active col gap-lg" style="padding-top:1.5rem;">
+  <div class="max-w col gap-md" style="width:100%">
+    <div>
+      <h1>Digital <span class="accent">Detox</span></h1>
+      <p class="muted" style="margin-top:4px;">Reclaim your focus. One session at a time.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num accent" id="s-streak">0</div><div class="stat-lbl">day streak</div></div>
+      <div class="stat-card"><div class="stat-num accent2" id="s-sessions">0</div><div class="stat-lbl">sessions done</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-hours">0</div><div class="stat-lbl">hours detoxed</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-today">0</div><div class="stat-lbl">min today</div></div>
+    </div>
+
+    <!-- Setup -->
+    <div id="setup-panel" class="card col gap-md">
+      <h2>Start a session</h2>
+      <div>
+        <label>Why are you detoxing today?</label>
+        <textarea id="intention" rows="2" placeholder="e.g. I want to focus on my work without distractions..."></textarea>
+      </div>
+      <div>
+        <label>Duration</label>
+        <div class="row gap-sm" style="flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm dur-btn" data-min="30">30 min</button>
+          <button class="btn btn-secondary btn-sm dur-btn" data-min="60">1 hr</button>
+          <button class="btn btn-secondary btn-sm dur-btn" data-min="120">2 hr</button>
+          <button class="btn btn-secondary btn-sm dur-btn" data-min="180">3 hr</button>
+          <input type="number" id="custom-dur" placeholder="Custom (min)" style="width:140px;">
+        </div>
+      </div>
+      <button class="btn btn-primary full" onclick="startSession()"><i class="ti ti-player-play"></i> Start detox</button>
+    </div>
+
+    <!-- Timer panel -->
+    <div id="timer-panel" class="card col gap-md" style="display:none;align-items:center;">
+      <div class="timer-ring">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle class="ring-bg" cx="90" cy="90" r="80"/>
+          <circle class="ring-fill" id="ring" cx="90" cy="90" r="80" stroke-dasharray="502" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-display" id="timer-disp">--:--</div>
+          <div class="timer-label accent">DETOXING</div>
+        </div>
+      </div>
+      <div id="tip-area" class="tip-box full" style="text-align:center;">Take a deep breath. You've got this.</div>
+      <div class="row" style="gap:10px;">
+        <button class="btn btn-secondary" onclick="pauseSession()" id="pause-btn"><i class="ti ti-player-pause"></i> Pause</button>
+        <button class="btn btn-danger btn-sm" onclick="endSession(false)"><i class="ti ti-x"></i> End early</button>
+      </div>
+    </div>
+
+    <!-- Done panel -->
+    <div id="done-panel" class="card col gap-md" style="display:none;align-items:center;text-align:center;">
+      <i class="ti ti-trophy" style="font-size:48px;color:#ffcc66;"></i>
+      <h2>You did it!</h2>
+      <p id="done-msg" class="muted"></p>
+      <button class="btn btn-primary" onclick="resetHome()"><i class="ti ti-leaf"></i> New session</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LIMITER TAB ===== -->
+<div id="tab-limiter" class="screen col gap-md" style="padding-top:1.5rem;display:none;">
+  <div class="max-w col gap-md" style="width:100%">
+    <div>
+      <h2>App <span class="accent">limits</span></h2>
+      <p class="muted" style="margin-top:4px;">Track and control your daily app usage.</p>
+    </div>
+    <div class="card col gap-md">
+      <h2 style="font-size:1rem;">Add an app to watchlist</h2>
+      <div class="row gap-sm">
+        <input type="text" id="app-name" placeholder="App name (e.g. Instagram)">
+        <input type="number" id="app-limit" placeholder="Limit (min)" style="width:120px;">
+        <button class="btn btn-primary btn-sm" onclick="addApp()"><i class="ti ti-plus"></i></button>
+      </div>
+    </div>
+    <div id="app-list" class="col gap-sm"></div>
+  </div>
+</div>
+
+<!-- ===== LOG TAB ===== -->
+<div id="tab-log" class="screen col gap-md" style="padding-top:1.5rem;display:none;">
+  <div class="max-w col gap-md" style="width:100%">
+    <div>
+      <h2>Session <span class="accent">log</span></h2>
+      <p class="muted" style="margin-top:4px;">Your detox history.</p>
+    </div>
+    <div id="log-list" class="col gap-sm"></div>
+    <p id="log-empty" class="muted" style="text-align:center;margin-top:2rem;">No sessions yet. Start your first detox!</p>
+  </div>
+</div>
+
+<!-- ===== FRICTION OVERLAY ===== -->
+<div class="overlay" id="friction-overlay">
+  <div class="overlay-card col gap-md" style="display:flex;flex-direction:column;align-items:center;">
+    <div class="step-indicator" id="step-dots"></div>
+    <div id="friction-content" style="width:100%;text-align:center;"></div>
+    <div id="friction-actions" class="row" style="gap:10px;justify-content:center;flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<script>
+const TIPS = [
+  "Boredom is the seed of creativity. Let it grow.",
+  "Every minute offline is a minute you own.",
+  "Your brain is rewiring itself right now. Stay with it.",
+  "The urge to check your phone will pass. It always does.",
+  "Notice your surroundings — when did you last really look?",
+  "Deep focus is a superpower. You're training it now.",
+  "Real life is happening. You're in it.",
+  "The app will still be there. Your time won't."
+];
+
+let state = {
+  sessions: JSON.parse(localStorage.getItem('detox-sessions') || '[]'),
+  apps: JSON.parse(localStorage.getItem('detox-apps') || '[]'),
+  timer: null,
+  remaining: 0,
+  total: 0,
+  paused: false,
+  tipInterval: null
+};
+
+function save() {
+  localStorage.setItem('detox-sessions', JSON.stringify(state.sessions));
+  localStorage.setItem('detox-apps', JSON.stringify(state.apps));
+}
+
+function showTab(t) {
+  ['home','limiter','log'].forEach(id => {
+    document.getElementById('tab-'+id).style.display = 'none';
+    document.getElementById('tab-'+id).classList.remove('active');
+  });
+  document.getElementById('tab-'+t).style.display = 'flex';
+  document.getElementById('tab-'+t).classList.add('active');
+  document.querySelectorAll('nav button').forEach((b,i) => b.classList.remove('active'));
+  document.querySelectorAll('nav button')[[
+    'home','limiter','log'
+  ].indexOf(t)].classList.add('active');
+  if(t==='log') renderLog();
+  if(t==='limiter') renderApps();
+  updateStats();
+}
+
+// Duration selection
+document.querySelectorAll('.dur-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.dur-btn').forEach(x => x.classList.remove('btn-primary'));
+    b.classList.add('btn-primary');
+    document.getElementById('custom-dur').value = '';
+  });
+});
+
+function getSelectedMinutes() {
+  const custom = parseInt(document.getElementById('custom-dur').value);
+  if(custom > 0) return custom;
+  const sel = document.querySelector('.dur-btn.btn-primary');
+  return sel ? parseInt(sel.dataset.min) : 0;
+}
+
+function startSession() {
+  const mins = getSelectedMinutes();
+  const intent = document.getElementById('intention').value.trim();
+  if(!mins) return alert('Please select a duration.');
+  if(!intent) return alert('Please set your intention first.');
+  state.remaining = mins * 60;
+  state.total = mins * 60;
+  state.sessionIntent = intent;
+  state.sessionStart = Date.now();
+  document.getElementById('setup-panel').style.display = 'none';
+  document.getElementById('timer-panel').style.display = 'flex';
+  runTimer();
+  rotateTip();
+  state.tipInterval = setInterval(rotateTip, 30000);
+}
+
+function runTimer() {
+  updateTimerDisplay();
+  state.timer = setInterval(() => {
+    if(!state.paused) {
+      state.remaining--;
+      updateTimerDisplay();
+      if(state.remaining <= 0) endSession(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.remaining / 60);
+  const s = state.remaining % 60;
+  document.getElementById('timer-disp').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const pct = 1 - (state.remaining / state.total);
+  const circumference = 502;
+  document.getElementById('ring').style.strokeDashoffset = circumference * (1 - pct);
+}
+
+function pauseSession() {
+  state.paused = !state.paused;
+  const btn = document.getElementById('pause-btn');
+  btn.innerHTML = state.paused
+    ? '<i class="ti ti-player-play"></i> Resume'
+    : '<i class="ti ti-player-pause"></i> Pause';
+}
+
+function endSession(completed) {
+  clearInterval(state.timer);
+  clearInterval(state.tipInterval);
+  const mins = Math.round((state.total - state.remaining) / 60);
+  state.sessions.unshift({
+    date: new Date().toLocaleDateString(),
+    duration: completed ? Math.round(state.total/60) : mins,
+    completed,
+    intent: state.sessionIntent
+  });
+  save();
+  updateStats();
+  document.getElementById('timer-panel').style.display = 'none';
+  document.getElementById('done-panel').style.display = 'flex';
+  document.getElementById('done-msg').textContent = completed
+    ? `Amazing! You completed a ${Math.round(state.total/60)}-minute detox session.`
+    : `You made it ${mins} minutes. Every minute counts!`;
+}
+
+function resetHome() {
+  document.getElementById('done-panel').style.display = 'none';
+  document.getElementById('setup-panel').style.display = 'flex';
+  document.getElementById('intention').value = '';
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('btn-primary'));
+  document.getElementById('custom-dur').value = '';
+}
+
+function rotateTip() {
+  const t = TIPS[Math.floor(Math.random()*TIPS.length)];
+  document.getElementById('tip-area').textContent = t;
+}
+
+function updateStats() {
+  const s = state.sessions;
+  document.getElementById('s-sessions').textContent = s.length;
+  const totalH = s.reduce((a,x)=>a+x.duration,0);
+  document.getElementById('s-hours').textContent = (totalH/60).toFixed(1);
+  const today = new Date().toLocaleDateString();
+  const todayMin = s.filter(x=>x.date===today).reduce((a,x)=>a+x.duration,0);
+  document.getElementById('s-today').textContent = todayMin;
+  // streak
+  let streak = 0, d = new Date();
+  for(let i=0;i<30;i++){
+    const ds = d.toLocaleDateString();
+    if(s.some(x=>x.date===ds)) streak++;
+    else if(i>0) break;
+    d.setDate(d.getDate()-1);
+  }
+  document.getElementById('s-streak').textContent = streak;
+}
+
+function renderLog() {
+  const el = document.getElementById('log-list');
+  const em = document.getElementById('log-empty');
+  el.innerHTML = '';
+  if(!state.sessions.length){ em.style.display='block'; return; }
+  em.style.display='none';
+  state.sessions.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'card row';
+    row.style.justifyContent = 'space-between';
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:600;">${s.duration} min</div>
+        <div class="muted" style="font-size:0.8rem;margin-top:2px;">${s.intent?.slice(0,50)||''}${s.intent?.length>50?'...':''}</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="badge ${s.completed?'badge-green':'badge-amber'}">${s.completed?'✓ Complete':'Partial'}</span>
+        <div class="muted" style="font-size:0.75rem;margin-top:4px;">${s.date}</div>
+      </div>`;
+    el.appendChild(row);
+  });
+}
+
+// ===== APP LIMITER =====
+const APP_COLORS = ['#7c6fff','#4fffb0','#ff6b9d','#ffcc66','#60cfff','#ff8c4b'];
+
+function addApp() {
+  const name = document.getElementById('app-name').value.trim();
+  const limit = parseInt(document.getElementById('app-limit').value);
+  if(!name||!limit) return alert('Enter app name and daily limit.');
+  state.apps.push({ name, limit, used: 0, color: APP_COLORS[state.apps.length % APP_COLORS.length] });
+  save();
+  document.getElementById('app-name').value = '';
+  document.getElementById('app-limit').value = '';
+  renderApps();
+}
+
+function renderApps() {
+  const el = document.getElementById('app-list');
+  el.innerHTML = '';
+  state.apps.forEach((app, i) => {
+    const pct = Math.min(100, Math.round((app.used/app.limit)*100));
+    const over = app.used >= app.limit;
+    const div = document.createElement('div');
+    div.className = 'app-row';
+    div.innerHTML = `
+      <div class="app-icon" style="background:${app.color}22;color:${app.color};">
+        <i class="ti ti-device-mobile"></i>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="row" style="justify-content:space-between;">
+          <span style="font-weight:600;">${app.name}</span>
+          <span class="badge ${over?'badge-red':'badge-purple'}">${app.used}/${app.limit} min</span>
+        </div>
+        <div class="progress-bar" style="margin-top:6px;">
+          <div class="progress-fill" style="width:${pct}%;background:${over?'#ff4f4f':app.color};"></div>
+        </div>
+      </div>
+      <div class="col gap-sm" style="flex-shrink:0;">
+        <button class="btn btn-secondary btn-sm" onclick="openFriction(${i})"><i class="ti ti-lock-open"></i></button>
+        <button class="btn btn-secondary btn-sm" style="color:#ff4f4f;" onclick="removeApp(${i})"><i class="ti ti-trash"></i></button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function removeApp(i) {
+  state.apps.splice(i,1);
+  save();
+  renderApps();
+}
+
+// ===== FRICTION SYSTEM =====
+let frictionApp = null;
+let frictionStep = 0;
+const FRICTION_STEPS = ['delay','breathe','intention','stats','puzzle'];
+
+function openFriction(i) {
+  frictionApp = i;
+  frictionStep = 0;
+  showFrictionStep();
+  document.getElementById('friction-overlay').classList.add('active');
+}
+
+function showFrictionStep() {
+  const app = state.apps[frictionApp];
+  const steps = FRICTION_STEPS.length;
+  const dots = document.getElementById('step-dots');
+  dots.innerHTML = FRICTION_STEPS.map((_,i)=>
+    `<div class="step-dot ${i<frictionStep?'done':i===frictionStep?'active':''}"></div>`
+  ).join('');
+
+  const c = document.getElementById('friction-content');
+  const a = document.getElementById('friction-actions');
+  c.innerHTML = '';
+  a.innerHTML = '';
+
+  if(frictionStep === 0) {
+    // 30-second delay
+    let t = 10;
+    c.innerHTML = `<i class="ti ti-hourglass" style="font-size:40px;color:#7c6fff;"></i>
+      <h2 style="margin:12px 0 6px;">Wait before you open</h2>
+      <p class="muted" style="margin-bottom:16px;">Is this really how you want to spend your time?</p>
+      <div class="countdown-num" id="countdown">${t}</div>`;
+    a.innerHTML = `<button class="btn btn-secondary" onclick="closeFriction()">Never mind</button>
+      <button class="btn btn-primary" id="next-btn" onclick="nextFriction()" disabled>Continue</button>`;
+    const iv = setInterval(() => {
+      t--;
+      const el = document.getElementById('countdown');
+      if(el) el.textContent = t;
+      if(t<=0) {
+        clearInterval(iv);
+        const nb = document.getElementById('next-btn');
+        if(nb) { nb.disabled=false; nb.style.opacity='1'; }
+        const cd = document.getElementById('countdown');
+        if(cd) cd.style.color='#4fffb0';
+      }
+    }, 1000);
+    document.getElementById('next-btn').style.opacity = '0.4';
+
+  } else if(frictionStep === 1) {
+    // Breathing exercise
+    c.innerHTML = `<h2 style="margin-bottom:8px;">Take a breath</h2>
+      <p class="muted" style="margin-bottom:16px;">Breathe in as the circle expands, out as it shrinks.</p>
+      <div class="breathe-circle" id="breathe-el">Breathe in</div>
+      <p class="muted" id="breathe-msg" style="margin-top:12px;">Complete 2 cycles to continue</p>`;
+    a.innerHTML = `<button class="btn btn-secondary" onclick="closeFriction()">Give up</button>
+      <button class="btn btn-primary" id="next-btn" onclick="nextFriction()" disabled style="opacity:0.4">Continue</button>`;
+    let cycle = 0, expanding = false;
+    const bel = document.getElementById('breathe-el');
+    function breatheCycle() {
+      expanding = !expanding;
+      if(bel) {
+        bel.textContent = expanding ? 'Breathe in' : 'Breathe out';
+        bel.classList.toggle('expand', expanding);
+        if(!expanding) {
+          cycle++;
+          const msg = document.getElementById('breathe-msg');
+          if(msg) msg.textContent = cycle >= 2 ? 'Great! You can continue.' : `${2-cycle} cycle${2-cycle>1?'s':''} left`;
+          if(cycle >= 2) {
+            const nb = document.getElementById('next-btn');
+            if(nb){ nb.disabled=false; nb.style.opacity='1'; }
+          }
+        }
+        setTimeout(breatheCycle, 2000);
+      }
+    }
+    setTimeout(breatheCycle, 500);
+
+  } else if(frictionStep === 2) {
+    // Intention prompt
+    c.innerHTML = `<i class="ti ti-pencil" style="font-size:40px;color:#7c6fff;"></i>
+      <h2 style="margin:12px 0 6px;">Why do you want to open ${app.name}?</h2>
+      <p class="muted" style="margin-bottom:14px;">Be honest with yourself.</p>
+      <textarea id="why-input" rows="3" placeholder="I want to open it because..." style="text-align:left;"></textarea>`;
+    a.innerHTML = `<button class="btn btn-secondary" onclick="closeFriction()">Never mind</button>
+      <button class="btn btn-primary" onclick="checkIntention()">Continue</button>`;
+
+  } else if(frictionStep === 3) {
+    // Stats mirror
+    const pct = Math.min(100, Math.round((app.used/app.limit)*100));
+    const over = app.used >= app.limit;
+    c.innerHTML = `<i class="ti ti-chart-bar" style="font-size:40px;color:${over?'#ff4f4f':'#ffcc66'};"></i>
+      <h2 style="margin:12px 0 4px;">Your ${app.name} usage</h2>
+      <p class="muted" style="margin-bottom:14px;">${over?`You've already exceeded your daily limit.`:`You've used ${app.used} of ${app.limit} minutes today.`}</p>
+      <div class="progress-bar" style="margin-bottom:8px;"><div class="progress-fill" style="width:${pct}%;background:${over?'#ff4f4f':'#ffcc66'};"></div></div>
+      <p style="font-size:0.85rem;color:${over?'#ff8080':'#ffcc66'};">${pct}% of daily limit used</p>
+      <p class="muted" style="margin-top:10px;font-size:0.85rem;">Still sure you want to open it?</p>`;
+    a.innerHTML = `<button class="btn btn-secondary" onclick="closeFriction()">I'll skip it</button>
+      <button class="btn btn-danger" onclick="nextFriction()">Open anyway</button>`;
+
+  } else if(frictionStep === 4) {
+    // Math puzzle
+    const a1 = Math.floor(Math.random()*15)+5;
+    const a2 = Math.floor(Math.random()*15)+5;
+    const op = ['+','-','×'][Math.floor(Math.random()*3)];
+    const ans = op==='+'?a1+a2:op==='-'?a1-a2:a1*a2;
+    c.innerHTML = `<i class="ti ti-math" style="font-size:40px;color:#7c6fff;"></i>
+      <h2 style="margin:12px 0 6px;">Solve to unlock</h2>
+      <p class="muted" style="margin-bottom:14px;">Prove you're making a conscious choice.</p>
+      <p style="font-size:1.6rem;font-weight:700;margin-bottom:14px;">${a1} ${op} ${a2} = ?</p>
+      <input type="number" class="math-input" id="math-ans" placeholder="Your answer">`;
+    a.innerHTML = `<button class="btn btn-secondary" onclick="closeFriction()">Give up</button>
+      <button class="btn btn-primary" onclick="checkMath(${ans})">Unlock</button>`;
+  }
+}
+
+function checkIntention() {
+  const v = document.getElementById('why-input')?.value.trim();
+  if(!v) { alert('Please write something.'); return; }
+  nextFriction();
+}
+
+function checkMath(ans) {
+  const v = parseInt(document.getElementById('math-ans')?.value);
+  if(v !== ans) { alert('Incorrect! Try again.'); return; }
+  // Unlock: log usage
+  const app = state.apps[frictionApp];
+  const mins = parseInt(prompt(`How many minutes do you plan to use ${app.name}?`) || 0);
+  if(mins > 0) { app.used += mins; save(); }
+  closeFriction();
+  renderApps();
+}
+
+function nextFriction() {
+  frictionStep++;
+  if(frictionStep >= FRICTION_STEPS.length) { closeFriction(); return; }
+  showFrictionStep();
+}
+
+function closeFriction() {
+  document.getElementById('friction-overlay').classList.remove('active');
+  frictionApp = null;
+}
+
+updateStats();
+</script>
+</body>
+</html>
